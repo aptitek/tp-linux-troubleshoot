@@ -11,7 +11,7 @@ frameworks = []
 require_lock = false
 
 [agents]
-sync_policy = "manual"
+sync_policy = "off"
 remote_skills = false
 
 [domains]
