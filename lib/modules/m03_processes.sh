@@ -35,6 +35,8 @@ EOF
     printf '999999\n' >"${base}/runaway.pid"
     printf '999998\n' >"${base}/keeper.pid"
   else
+    tp_run_priv touch "${base}/runaway.log"
+    tp_run_priv chmod 0666 "${base}/runaway.log"
     nohup bash "${runaway_script}" "${base}/runaway.log" >/dev/null 2>&1 &
     printf '%s\n' "$!" | tp_run_priv tee "${base}/runaway.pid" >/dev/null
     nohup nice -n 0 bash "${keeper_script}" >/dev/null 2>&1 &
