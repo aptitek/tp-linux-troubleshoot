@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TP_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export TP_SCRIPT_DIR
+if [[ -z "${TP_WORKDIR:-}" ]]; then
+  TP_WORKDIR="$(pwd)"
+fi
+export TP_WORKDIR
+
+source "${TP_SCRIPT_DIR}/lib/common.sh"
+source "${TP_SCRIPT_DIR}/lib/catalog.sh"
+source "${TP_SCRIPT_DIR}/lib/bib.sh"
+source "${TP_SCRIPT_DIR}/lib/team.sh"
+source "${TP_SCRIPT_DIR}/lib/issues.sh"
+source "${TP_SCRIPT_DIR}/lib/check.sh"
+source "${TP_SCRIPT_DIR}/lib/deploy.sh"
+source "${TP_SCRIPT_DIR}/lib/collect.sh"
+
+show_usage() {
+  cat <<EOF
+Usage : ./tp-cli <commande> [options]
+
+Commandes disponibles :
+  init-team                                   Initialise TEAM.yml (1-3 membres), references.bib et README.md
+  list                                        Affiche les 9 modules, etoiles, points et etat
+  deploy <M01..M09>                           Deploie la panne ou le contexte du module (graine equipe)
+  new-issue [opts] "<titre>"                  Cree un ticket issues/NNN-slug.md (--module, --type, --severity)
+  sync-readme                                 Synchronise le tableau d'index des tickets dans README.md
+  check [M01..M09]                            Verifie l'etat final du ou des modules et affiche le score indicatif
+  collect                                     Valide TEAM.yml, issues/, references.bib et genere l'empreinte de rendu
+
+Date limite de rendu : ${TP_DEADLINE_HUMAN}
+EOF
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+
+  case "$cmd" in
+    init-team) cmd_init_team "$@" ;;
+    list) cmd_list "$@" ;;
+    deploy) cmd_deploy "$@" ;;
+    new-issue) cmd_new_issue "$@" ;;
+    sync-readme) sync_readme_dashboard "${TP_WORKDIR}" ;;
+    check) cmd_check "$@" ;;
+    collect) cmd_collect "$@" ;;
+    help | -h | --help) show_usage ;;
+    *)
+      log_err "Commande inconnue : '$cmd'"
+      show_usage
+      exit 1
+      ;;
+  esac
+}
+
+main "$@"
