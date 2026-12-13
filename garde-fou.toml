@@ -1,0 +1,25 @@
+schema_version = 1
+
+[project]
+name = "linux-troubleshoot"
+archetype = "scripts"
+languages = ["shell", "markdown"]
+features = []
+frameworks = []
+
+[integrity]
+require_lock = false
+
+[agents]
+sync_policy = "manual"
+remote_skills = false
+
+[domains]
+contenus_globs = [
+  "SUJET.md",
+  "README.md",
+  "CLAUDE.md",
+  "GEMINI.md",
+  ".github/copilot-instructions.md",
+  "issues/**/*.md",
+]
